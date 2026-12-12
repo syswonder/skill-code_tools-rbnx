@@ -24,4 +24,6 @@ Use a provider that reports and accepts TCP poses in base_link metres. Rotations
 - robot.move_to_pose(position, orientation) returns True when the target was sent successfully. Check the measured pose for arrival.
 - robot.move_base(forward_m=0, rotate_deg=0) takes one nonzero signed forward distance in metres or counterclockwise angle in degrees. Returns a 4×4 odometry transform from old to new base coordinates. Check free space first. Update all targets or acquire a fresh view after moving.
 
-Keep `view` for [`code_tools.perception`](code_tools.perception.md) only while the camera and base remain fixed. Use `write_file` then `run_python` with `{"path":"measure.py"}` for longer scripts in the same session. An isolated `run_command` process must import its own dependencies.
+Reuse `view` only while the camera and base remain fixed. Use `write_file` then `run_python` with `{"path":"measure.py"}` for longer scripts in the same session. An isolated `run_command` process must import its own dependencies.
+
+See also [`code_tools/perception`](perception.md) for locating objects in a view.

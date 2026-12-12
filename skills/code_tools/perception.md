@@ -20,7 +20,7 @@ for i, box in enumerate(bounds):
 display(image_editor.feedback(view))
 ```
 
-A view is the [`code_tools.sensing`](code_tools.sensing.md) tuple of RGB uint8 H×W×3, aligned axial depth H×W in metres, 3×3 pixel intrinsics and a 4×4 optical-to-base_link transform. Use the same view for points and projections. Image pixels (u,v) count right and down from the top left. Positions are xyz in base_link metres. Orientations are xyz roll, pitch and yaw in radians.
+`robot.get_rgbd()` returns a tuple of RGB uint8 H×W×3, aligned axial depth H×W in metres, 3×3 pixel intrinsics and a 4×4 optical-to-base_link transform. Use the same view for points and projections. Image pixels (u,v) count right and down from the top left. Positions are xyz in base_link metres. Orientations are xyz roll, pitch and yaw in radians.
 
 Call `ct.start_model()` to verify and load SlimSAM once per interpreter. It downloads missing or invalid weights, reports progress during transfers and prints `SlimSAM ready` on success. It returns None and raises on failure. `ct.segment` loads the model on first use.
 
@@ -41,3 +41,5 @@ item = ct.locate_objects(view, {"target": (u,v)})["target"]
 print(item["center"])
 display(Image.fromarray(item["mask"]))
 ```
+
+See also [`code_tools/sensing`](sensing.md) for camera selection.

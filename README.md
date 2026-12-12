@@ -1,13 +1,13 @@
 # code_tools
 
-These four skills supply Python examples and a shared library for Executor steps.
+Each of these four skills includes a standalone example for an Executor `run_python` step.
 
 | Atlas ID | Manual |
 | --- | --- |
-| `code_tools.sensing` | [Sensing and actuation](skills/code_tools.sensing.md) |
-| `code_tools.perception` | [Perception](skills/code_tools.perception.md) |
-| `code_tools.grasping` | [Grasp and motion](skills/code_tools.grasping.md) |
-| `code_tools.geometry` | [Geometry](skills/code_tools.geometry.md) |
+| `code_tools/sensing` | [Sensing and actuation](skills/code_tools/sensing.md) |
+| `code_tools/perception` | [Perception](skills/code_tools/perception.md) |
+| `code_tools/grasping` | [Grasp and motion](skills/code_tools/grasping.md) |
+| `code_tools/geometry` | [Geometry](skills/code_tools/geometry.md) |
 
 ## Install on the Executor host
 
@@ -21,23 +21,24 @@ export ROBONIX_EXECUTOR_PYTHON="$PWD/.venv/bin/python"
 export PYTHONPATH="/absolute/path/to/primitives/tiago/rbnx-build/codegen/proto_gen${PYTHONPATH:+:$PYTHONPATH}"
 ```
 
-The script runs `uv sync --frozen` and adds the checkout's Python SDK to the virtual environment via `robonix.pth`. Rebuild after moving either tree. Local geometry and offline perception need no robot. To import the library in isolated shell scripts, use the same Python executable explicitly or prepend its bin directory to PATH. Disable both shell and Python execution on public deployments.
+The script runs `uv sync --frozen` and adds the checkout's Python SDK to the virtual environment via `robonix.pth`. Rebuild after moving either tree. Local geometry and offline perception need no robot. To import `code_tools` in isolated shell scripts, use the same Python executable explicitly or prepend its bin directory to PATH. Disable both shell and Python execution on public deployments.
 
 ## Register
 
-List the package under `skill` in `robonix_manifest.yaml`. Adjust the path relative to the deployment manifest.
+List the repository under `skill` in `robonix_manifest.yaml`.
 
 ```yaml
 skill:
   - name: code_tools
-    path: ../skill-code_tools-rbnx
+    url: https://github.com/syswonder/skill-code_tools-rbnx
+    branch: main
 ```
 
-`rbnx boot` starts the package using `start: rbnx register-skills skills` from `package_manifest.yaml`. The CLI serves the shared lifecycle Driver on loopback as `code_tools`. The four manuals have no endpoints. `rbnx shutdown` stops the package and removes all five registrations.
+`rbnx boot` clones the repository into `rbnx-boot/cache/skill-code_tools-rbnx` beside the deployment manifest and starts the package using `start: rbnx register-skills skills` from `package_manifest.yaml`. The CLI serves the shared lifecycle Driver on loopback as `code_tools`. The four skills register under `robonix/skill/code_tools/` and have no endpoints. `rbnx shutdown` stops the package and removes all five registrations.
 
 For standalone use, run `rbnx register-skills skills` here against a running Atlas. Set `ROBONIX_ATLAS` or pass `--server HOST:PORT` if needed. This registers only the four manuals and renews them every 20 seconds until SIGINT or SIGTERM.
 
-Check `rbnx caps -v`. In Pilot, pass a skill ID to `read_capability_doc`, for example `{"provider_id":"code_tools.perception"}`. In a `run_python` step try `from code_tools import robot` and `print(robot.measure_distance([0,0,0], [.03,.04,0]))`. Later steps in the session retain imports and arrays.
+Check `rbnx caps -v`. In Pilot, pass a skill ID to `read_capability_doc`, for example `{"provider_id":"code_tools/perception"}`. In a `run_python` step try `from code_tools import robot` and `print(robot.measure_distance([0,0,0], [.03,.04,0]))`. Later steps in the session retain imports and arrays.
 
 Use one matching gRPC primitive per contract. The arm must use base_link for TCP targets and feedback. RGB-D requires identical timestamps for colour, depth, intrinsics and extrinsics. Missing or ambiguous providers raise an error. Do not start background robot actions. Cancellation can interrupt a call while the device is still moving. Check device state before issuing another command.
 
