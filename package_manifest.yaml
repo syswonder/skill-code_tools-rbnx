@@ -1,0 +1,14 @@
+manifestVersion: 1
+
+build: bash scripts/build.sh
+start: rbnx register-skills skills
+
+package:
+  name: robonix.skill.code_tools
+  version: 0.1.0
+  description: Python tools for sensing, actuation, RGB-D segmentation, grasping and geometry in Executor code steps.
+  tags: [skill, robonix, perception, manipulation]
+  license: MulanPSL-2.0
+
+capabilities: []
+depends: []
