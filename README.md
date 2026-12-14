@@ -1,17 +1,10 @@
 # code_tools
 
-Each of these four skills includes a standalone example for an Executor `run_python` step.
-
-| Atlas ID | Manual |
-| --- | --- |
-| `code_tools/sensing` | [Sensing and actuation](skills/code_tools/sensing.md) |
-| `code_tools/perception` | [Perception](skills/code_tools/perception.md) |
-| `code_tools/grasping` | [Grasp and motion](skills/code_tools/grasping.md) |
-| `code_tools/geometry` | [Geometry](skills/code_tools/geometry.md) |
+Python tools for Executor `run_python` steps: sensing and actuation, 3D perception, top-down grasping and geometry. The skill is [CAPABILITY.md](CAPABILITY.md) plus the `code_tools` Python package. It runs no process.
 
 ## Install on the Executor host
 
-Use Python 3.11–3.13, uv and a matching Robonix checkout. With `rbnx` on PATH, run in this package before launching Executor.
+Use Python 3.11–3.13, uv and a matching Robonix checkout. With `rbnx` on PATH, run in this package before `rbnx boot`.
 
 ```sh
 rbnx setup /absolute/path/to/robonix
@@ -34,11 +27,9 @@ skill:
     branch: main
 ```
 
-`rbnx boot` clones the repository into `rbnx-boot/cache/skill-code_tools-rbnx` beside the deployment manifest and starts the package using `start: rbnx register-skills skills` from `package_manifest.yaml`. The CLI serves the shared lifecycle Driver on loopback as `code_tools`. The four skills register under `robonix/skill/code_tools/` and have no endpoints. `rbnx shutdown` stops the package and removes all five registrations.
+Then run `rbnx build` and `rbnx boot`. Soma registers the manual as `code_tools` in `robonix/skill/code_tools` and removes it on `rbnx shutdown`. This needs a Robonix release that accepts a skill without `start`.
 
-For standalone use, run `rbnx register-skills skills` here against a running Atlas. Set `ROBONIX_ATLAS` or pass `--server HOST:PORT` if needed. This registers only the four manuals and renews them every 20 seconds until SIGINT or SIGTERM.
-
-Check `rbnx caps -v`. In Pilot, pass a skill ID to `read_capability_doc`, for example `{"provider_id":"code_tools/perception"}`. In a `run_python` step try `from code_tools import robot` and `print(robot.measure_distance([0,0,0], [.03,.04,0]))`. Later steps in the session retain imports and arrays.
+Check `rbnx caps -v`. Pilot reads the manual with `read_capability_doc` and `{"provider_id":"code_tools"}`. In a `run_python` step try `from code_tools import robot` and `print(robot.measure_distance([0,0,0], [.03,.04,0]))`. Later steps in the session retain imports and arrays.
 
 Use one matching gRPC primitive per contract. The arm must use base_link for TCP targets and feedback. RGB-D requires identical timestamps for colour, depth, intrinsics and extrinsics. Missing or ambiguous providers raise an error. Do not start background robot actions. Cancellation can interrupt a call while the device is still moving. Check device state before issuing another command.
 

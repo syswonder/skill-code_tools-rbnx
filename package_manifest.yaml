@@ -1,7 +1,6 @@
 manifestVersion: 1
 
 build: bash scripts/build.sh
-start: rbnx register-skills skills
 
 package:
   name: robonix.skill.code_tools
